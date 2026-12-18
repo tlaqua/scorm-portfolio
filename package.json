@@ -1,0 +1,27 @@
+{
+  "name": "scorm-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ingest": "node scripts/ingest-scorm.mjs",
+    "dev": "npm run ingest && vite",
+    "build": "npm run ingest && vite build",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@rive-app/canvas": "^2.42.0",
+    "chart.js": "^4.4.8",
+    "gsap": "^3.12.7",
+    "matter-js": "^0.20.0",
+    "p5": "^1.11.3",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "adm-zip": "^0.5.16",
+    "fast-xml-parser": "^4.5.3",
+    "vite": "^6.2.0",
+    "wrangler": "^4.25.0"
+  }
+}
