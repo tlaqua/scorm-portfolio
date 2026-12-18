@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive SCORM Portfolio &amp; LMS Studio</title>
+</head>
+<body>
+  <!-- HERO WITH THREE.JS BACKGROUND -->
+  <header class="hero">
+    <canvas id="three-hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-overlay"></div>
+
+    <nav class="topbar container">
+      <div class="brand">
+        <div class="rive-slot" title="Interactive Rive Status Badge">
+          <canvas id="rive-badge-canvas" width="44" height="44"></canvas>
+          <svg id="rive-fallback-svg" viewBox="0 0 44 44" aria-hidden="true">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#818cf8" />
+              </linearGradient>
+            </defs>
+            <rect x="3" y="3" width="38" height="38" rx="12" fill="url(#g1)" opacity="0.18" stroke="url(#g1)" stroke-width="2" />
+            <polygon points="18,14 31,22 18,30" fill="#38bdf8" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">SCORM Studio</span>
+          <span class="brand-sub">Interactive eLearning Portfolio</span>
+        </div>
+      </div>
+
+      <div class="nav-meta">
+        <span class="pill-live"><i class="dot"></i> Built-In SCORM 1.2 / 2004 LMS Runtime</span>
+      </div>
+    </nav>
+
+    <div class="hero-content container">
+      <div class="hero-copy">
+        <p class="eyebrow">Instructional Engineering &amp; Creative Code</p>
+        <h1>Interactive SCORM Lesson Packages Built with Modern Web Tech</h1>
+        <p class="lead">
+          Launch and test production-ready SCORM 1.2 &amp; 2004 modules directly in your browser.
+          Every package runs against an embedded LMS runtime with real-time telemetry inspection—zero external scripts or LMS account required.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat">
+            <strong id="stat-count">0</strong>
+            <span>SCORM Packages</span>
+          </div>
+          <div class="stat">
+            <strong id="stat-frameworks">6</strong>
+            <span>Embedded Frameworks</span>
+          </div>
+          <div class="stat">
+            <strong id="stat-standards">1.2 / 2004</strong>
+            <span>Live API Emulator</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS PANEL (CHART.JS) -->
+      <aside class="glass-card hero-chart-card">
+        <div class="card-head">
+          <h2>Portfolio Tech Breakdown</h2>
+          <span class="muted">Auto-detected from packages</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="portfolio-stack-chart"></canvas>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <!-- MATTER.JS INTERACTIVE SKILL SANDBOX + FILTER BAR -->
+  <section class="container section-skills">
+    <div class="skills-grid">
+      <div class="glass-card physics-card">
+        <div class="card-head">
+          <h2>Interactive Tech Sandbox <small>(Matter.js)</small></h2>
+          <span class="muted">Drag, toss, or <strong>click any pill</strong> to filter lessons</span>
+        </div>
+        <div id="matter-stage" class="matter-stage"></div>
+      </div>
+
+      <div class="glass-card filter-card">
+        <div class="card-head">
+          <h2>Browse Lessons</h2>
+          <button id="btn-reset-filters" class="btn-ghost" type="button">Reset</button>
+        </div>
+        <label class="search-wrap">
+          <input id="search-input" type="search" placeholder="Search titles, topics, or frameworks..." autocomplete="off" />
+        </label>
+        <div id="filter-chips" class="chip-row"></div>
+        <p class="hint">
+          Tip: Add new lessons anytime by dropping SCORM <code>.zip</code> files into <code>scorm-zips/</code> and running <code>npm run deploy</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON PORTFOLIO GRID -->
+  <main class="container section-portfolio">
+    <div class="section-header">
+      <h2>SCORM Lesson Showcase</h2>
+      <span id="results-label" class="muted">Loading catalog...</span>
+    </div>
+    <div id="lesson-grid" class="lesson-grid"></div>
+  </main>
+
+  <footer class="container footer">
+    <p>Self-hosted on Cloudflare Workers &bull; Embedded Three.js, Matter.js, p5.js, Chart.js, GSAP &amp; Rive &bull; Zero third-party CDNs</p>
+  </footer>
+
+  <!-- FULLSCREEN SCORM PLAYER MODAL + LMS TELEMETRY DRAWER -->
+  <div id="player-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div class="modal-bar">
+      <div class="modal-title-group">
+        <span id="player-badge" class="badge">SCORM 1.2</span>
+        <h2 id="player-title">Lesson Title</h2>
+      </div>
+
+      <div class="modal-controls">
+        <div class="viewport-group" role="group" aria-label="Viewport size">
+          <button class="vp-btn active" data-vp="desktop" type="button">Desktop</button>
+          <button class="vp-btn" data-vp="tablet" type="button">Tablet</button>
+          <button class="vp-btn" data-vp="mobile" type="button">Mobile</button>
+        </div>
+        <button id="btn-toggle-lms" class="btn-secondary" type="button">LMS Inspector</button>
+        <button id="btn-reset-cmi" class="btn-ghost" type="button">Reset Progress</button>
+        <button id="btn-close-modal" class="btn-danger" type="button">&times; Close</button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="stage-wrap">
+        <div id="iframe-shell" class="iframe-shell vp-desktop">
+          <iframe id="scorm-iframe" title="SCORM Lesson Player" allow="fullscreen; autoplay"></iframe>
+        </div>
+      </div>
+
+      <aside id="lms-drawer" class="lms-drawer">
+        <div class="drawer-section">
+          <h3>Live LMS Telemetry</h3>
+          <div class="telemetry-kpis">
+            <div class="kpi">
+              <span class="kpi-label">Status</span>
+              <strong id="kpi-status">not attempted</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Score</span>
+              <strong id="kpi-score">--</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Bookmark</span>
+              <strong id="kpi-location">--</strong>
+            </div>
+          </div>
+          <div class="telemetry-chart-wrap">
+            <canvas id="telemetry-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <h3>Suspend Data</h3>
+          <pre id="suspend-data-box" class="code-box">(empty)</pre>
+        </div>
+
+        <div class="drawer-section drawer-log-section">
+          <h3>SCORM API Call Log</h3>
+          <div id="api-log" class="api-log"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
